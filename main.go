@@ -6,6 +6,8 @@ import (
 	"os"
 	"sync"
 	"time"
+
+	"charm.land/lipgloss/v2"
 )
 
 type Output struct {
@@ -50,11 +52,14 @@ func main() {
 	}
 	wg.Wait()
 
+	var upVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#50FA7B"))
+	var downVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
+
 	for _, result := range results {
 		if result.err != nil {
-			fmt.Println("❌", result.url, "down")
+			fmt.Println(downVisual.Render("●"), result.url, "down")
 		} else {
-			fmt.Println("✅", result.url, result.status, result.timeTook)
+			fmt.Println(upVisual.Render("●"), result.url, result.status, result.timeTook)
 		}
 	}
 }
