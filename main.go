@@ -20,19 +20,19 @@ func checkSite(client *http.Client, url string) {
 
 	defer resp.Body.Close()
 
-	fmt.Printf("Status : %s | Status Code: %d | Time: %v\n", resp.Status, resp.StatusCode, duration)
+	fmt.Printf("URL: %s | Status : %s | Status Code: %d | Time: %v\n", url, resp.Status, resp.StatusCode, duration)
 }
 
 func main() {
 
 	if len(os.Args) < 2 {
-		fmt.Println("usage: go run . <url>")
+		fmt.Println("usage: pony <url> <url>")
 		os.Exit(1)
 	}
 
-	url := os.Args[1]
 	client := &http.Client{Timeout: 10 * time.Second}
 
-	checkSite(client, url)
-
+	for _, url := range os.Args[1:] {
+		checkSite(client, url)
+	}
 }
