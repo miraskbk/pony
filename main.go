@@ -55,11 +55,14 @@ func main() {
 	var upVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#50FA7B"))
 	var downVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
 
+	var urlColumn = lipgloss.NewStyle().Width(50)
+	var statusColumn = lipgloss.NewStyle().Width(20)
+
 	for _, result := range results {
 		if result.err != nil {
-			fmt.Println(downVisual.Render("●"), result.url, "down")
+			fmt.Println(downVisual.Render("●"), urlColumn.Render(result.url), downVisual.Render("down"))
 		} else {
-			fmt.Println(upVisual.Render("●"), result.url, result.status, result.timeTook)
+			fmt.Println(upVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
 		}
 	}
 }
