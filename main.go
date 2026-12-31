@@ -8,20 +8,26 @@ import (
 	"time"
 )
 
-func checkSite(client *http.Client, url string) {
+type Output struct {
+	url      string
+	status   string
+	timeTook time.Duration
+	err      error
+}
+
+func checkSite(client *http.Client, url string) Output {
 	start := time.Now()
 	resp, err := client.Get(url)
 
 	duration := time.Since(start)
 
 	if err != nil {
-		fmt.Println("down: ", err)
-		return
+		return Output{url: url, timeTook: duration, err: err}
 	}
 
 	defer resp.Body.Close()
 
-	fmt.Printf("URL: %s | Status : %s | Status Code: %d | Time: %v\n", url, resp.Status, resp.StatusCode, duration)
+	return Output{url: url, timeTook: duration, status: resp.Status}
 }
 
 func main() {
@@ -33,12 +39,22 @@ func main() {
 
 	client := &http.Client{Timeout: 10 * time.Second}
 
+	results := make([]Output, len(os.Args[1:]))
+
 	var wg sync.WaitGroup
 
-	for _, url := range os.Args[1:] {
+	for i, url := range os.Args[1:] {
 		wg.Go(func() {
-			checkSite(client, url)
+			results[i] = checkSite(client, url)
 		})
 	}
 	wg.Wait()
+
+	for _, result := range results {
+		if result.err != nil {
+			fmt.Println("❌", result.url, "down")
+		} else {
+			fmt.Println("✅", result.url, result.status, result.timeTook)
+		}
+	}
 }
