@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -57,16 +58,22 @@ func main() {
 	var warnVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#F1FA8C"))
 	var downVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
 
+	var box = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).Padding(0, 1)
+
 	var urlColumn = lipgloss.NewStyle().Width(50)
 	var statusColumn = lipgloss.NewStyle().Width(20)
 
+	text := ""
+
 	for _, result := range results {
 		if result.err != nil {
-			fmt.Println(downVisual.Render("●"), urlColumn.Render(result.url), downVisual.Render("down"))
+			text += fmt.Sprintln(downVisual.Render("●"), urlColumn.Render(result.url), downVisual.Render("down"))
 		} else if result.code >= 400 {
-			fmt.Println(warnVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
+			text += fmt.Sprintln(warnVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
 		} else {
-			fmt.Println(upVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
+			text += fmt.Sprintln(upVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
 		}
 	}
+
+	fmt.Println(box.Render(strings.TrimSpace(text)))
 }
