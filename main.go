@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"sync"
 	"time"
 )
 
@@ -32,7 +33,12 @@ func main() {
 
 	client := &http.Client{Timeout: 10 * time.Second}
 
+	var wg sync.WaitGroup
+
 	for _, url := range os.Args[1:] {
-		checkSite(client, url)
+		wg.Go(func() {
+			checkSite(client, url)
+		})
 	}
+	wg.Wait()
 }
