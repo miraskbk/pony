@@ -15,6 +15,7 @@ type Output struct {
 	status   string
 	timeTook time.Duration
 	err      error
+	code     int
 }
 
 func checkSite(client *http.Client, url string) Output {
@@ -29,7 +30,7 @@ func checkSite(client *http.Client, url string) Output {
 
 	defer resp.Body.Close()
 
-	return Output{url: url, timeTook: duration, status: resp.Status}
+	return Output{url: url, timeTook: duration, status: resp.Status, code: resp.StatusCode}
 }
 
 func main() {
@@ -53,6 +54,7 @@ func main() {
 	wg.Wait()
 
 	var upVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#50FA7B"))
+	var warnVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#F1FA8C"))
 	var downVisual = lipgloss.NewStyle().Foreground(lipgloss.Color("#FF5555"))
 
 	var urlColumn = lipgloss.NewStyle().Width(50)
@@ -61,6 +63,8 @@ func main() {
 	for _, result := range results {
 		if result.err != nil {
 			fmt.Println(downVisual.Render("●"), urlColumn.Render(result.url), downVisual.Render("down"))
+		} else if result.code >= 400 {
+			fmt.Println(warnVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
 		} else {
 			fmt.Println(upVisual.Render("●"), urlColumn.Render(result.url), statusColumn.Render(result.status), result.timeTook.Round(time.Millisecond))
 		}
